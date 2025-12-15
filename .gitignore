@@ -6,7 +6,7 @@ __pycache__/
 
 # Virtual environment
 venv/
-.env/
+.env
 
 # Databases / Vector stores
 chroma/
