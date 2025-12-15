@@ -1,0 +1,917 @@
+SISTEM INFORMASI TOKO SIWUR - PANDUAN PENGGUNA LENGKAP
+======================================================
+Versi: 2025-12-01
+Untuk Referensi Chatbot RAG
+
+================================================================================
+DAFTAR ISI
+================================================================================
+1. TINJAUAN SISTEM
+2. PERAN DAN IZIN PENGGUNA
+3. FITUR DASHBOARD
+4. MANAJEMEN DATA UTAMA
+4.1. Satuan
+4.2. Jenis Barang
+4.3. Item (Barang)
+4.4. Pemasok/Supplier
+4.5. Pelanggan/Customer
+4.6. Gudang
+5. FITUR TRANSAKSI
+5.1. Purchase (Pembelian)
+5.2. Sales (Penjualan)
+5.3. Retur Pembelian (Retur Pembelian)
+5.4. Retur Penjualan (Retur Penjualan)
+6. FITUR LAPORAN
+6.1. Laporan Stok Gudang
+6.2. Laporan Pembayaran
+6.3. Laporan Keuntungan
+7. STOK AMBIL (STOCK OPNAME)
+8. MANAJEMEN PENGGUNA
+9. PINTASAN KEYBOARD
+10. MATRIKS IZIN
+
+================================================================================
+1. TINJAUAN SISTEM
+================================================================================
+
+SIWUR adalah Sistem Informasi Wirausaha Terpadu (SIWUR) komprehensif yang mendukung alur bisnis penjualan dan pembelian secara menyeluruh. Aplikasi ini dibangun dengan kerangka kerja Laravel Livewire dan mendukung arsitektur multi-tenant di mana setiap toko memiliki data yang terisolasi.
+
+Fitur Utama:
+- Dasbor dengan statistik ringkasan dan tindakan cepat
+- Manajemen Data Master (unit, jenis barang, barang, pemasok, pelanggan, gudang)
+- Pemrosesan transaksi (pembelian, penjualan, pengembalian pembelian, pengembalian penjualan)
+- Pelaporan komprehensif (stok gudang, pembayaran, keuntungan)
+- Fungsionalitas pengambilan stok/opname
+- Kontrol akses berbasis peran dengan empat peran pengguna
+
+Arsitektur Sistem:
+- Backend: Laravel 11 dengan komponen Livewire
+- Frontend: Tumpukan TINGGI (Tailwind CSS, Alpine.js, Laravel, Livewire)
+- Komponen UI: Kerangka kerja Mary UI
+- Asisten AI: FastAPI dengan chatbot RAG (Retrieval-Augmented Generation)
+- Basis data: MySQL/PostgreSQL dengan isolasi data multi-penyewa
+
+================================================================================
+2. PERAN DAN IZIN PENGGUNA
+================================================================================
+
+Sistem ini mendukung empat peran pengguna dengan tingkat akses yang berbeda:
+
+PERAN 1: PEMILIK (ADMIN)
+---------------------
+Deskripsi: Akses penuh ke semua fitur sistem. Bertanggung jawab atas konfigurasi sistem, manajemen pengguna, dan keseluruhan operasi bisnis.
+
+Tingkat Akses: AKSES PENUH KE SEMUA FITUR
+
+Izin:
+- Manajemen Pengguna: Buat, Baca, Perbarui, Hapus pengguna
+- Semua Data Master: Operasi CRUD Penuh
+- Semua Transaksi: Operasi CRUD penuh
+- Semua Laporan: Lihat dan Cetak
+- Stock Opname: Operasi CRUD penuh
+- Konfigurasi Sistem: Akses penuh
+
+PERAN 2 : STAF GUDANG (STAFF GUDANG)
+--------------------------------------
+Deskripsi: Mengelola inventaris, pergerakan stok, dan operasi stok opname. Akses terbatas ke transaksi penerimaan barang.
+
+Tingkat Akses: FOKUS PADA INVENTARIS DAN STOK
+
+Izin:
+- Stok Gudang: Lihat, Edit
+- Stok Opname: Buat, Lihat, Cetak
+- Items (Barang): Lihat saja
+- Pembelian: Lihat saja (untuk memverifikasi barang yang diterima)
+- Pengembalian Pembelian: Lihat saja
+- Transaksi Saham: Buat, Lihat
+- Manajemen Pengguna: TANPA AKSES
+- Penjualan: TIDAK ADA AKSES
+- Laporan: TIDAK ADA AKSES
+
+PERAN 3: KASIR
+-----------------------
+Deskripsi: Menangani transaksi penjualan dan interaksi pelanggan. Peran utama dalam operasional point-of-sale.
+
+Tingkat Akses: BERFOKUS PADA PENJUALAN DAN PELANGGAN
+
+Izin:
+- Penjualan (Penjualan): Buat, Lihat, Edit, Cetak
+- Pengembalian Penjualan: Buat, Lihat, Cetak
+- Pelanggan: Lihat saja
+- Barang : Lihat saja (untuk cek harga dan stok)
+- Manajemen Pengguna: TANPA AKSES
+- Pembelian: TIDAK ADA AKSES
+- Laporan: TIDAK ADA AKSES
+- Stok Opname: TIDAK ADA AKSES
+
+PERAN 4: AKUNTAN (AKUNTAN)
+----------------------------
+Deskripsi: Berfokus pada pelaporan keuangan dan pemantauan transaksi. Akses baca-saja ke sebagian besar data transaksional.
+
+Tingkat Akses: BERFOKUS PADA PELAPORAN KEUANGAN
+
+Izin:
+- Laporan Pembayaran: Lihat, Cetak
+- Laporan Keuntungan: Lihat, Cetak
+- Pembelian: Lihat, Cetak saja
+- Penjualan: Lihat, Cetak saja
+- Pengembalian Pembelian: Lihat, Cetak saja
+- Pengembalian Penjualan: Lihat, Cetak saja
+- Manajemen Pengguna: TANPA AKSES
+- Data Master: TIDAK ADA AKSES
+- Stok Opname: TIDAK ADA AKSES
+
+================================================================================
+3. FITUR DASHBOARD
+================================================================================
+
+Dasbor menyediakan ikhtisar menyeluruh mengenai operasi toko dengan informasi khusus peran.
+
+KOMPONEN DASHBOARD:
+
+1. Kartu Ringkasan Statistik
+- Penjualan Hari Ini (Penjualan Hari Ini): Total jumlah penjualan hari ini
+- Today's Purchases (Pembelian Hari Ini): Total purchase amount for current day
+- Penjualan Bulanan (Penjualan Bulan Ini): Total penjualan bulan ini
+- Pembelian Bulanan (Pembelian Bulan Ini): Total pembelian bulan ini
+- Total Pelanggan (Total Pelanggan): Jumlah pelanggan terdaftar
+- Total Pemasok (Total Pemasok): Jumlah pemasok terdaftar
+- Total Produk (Total Produk): Jumlah item terdaftar
+- Stok Menipis : Jumlah barang yang stoknya rendah
+
+2. Tombol Tindakan Cepat
+- Penjualan Baru (Penjualan Baru): Membuka formulir penjualan
+- Pembelian Baru (Pembelian Baru): Membuka formulir pembelian
+- Stock Opname: Membuka formulir pengambilan stok
+- Laporan: Membuka menu laporan
+
+3. Transaksi Tertunda
+- Penjualan Tertunda: Penjualan yang menunggu penyelesaian pembayaran
+- Pembelian Tertunda: Pembelian yang menunggu penyelesaian pembayaran
+
+4. Transaksi Terkini
+- Transaksi penjualan terbaru dengan pelanggan, jumlah, dan status
+- Produk terlaris pada periode tersebut
+
+CARA MENGGUNAKAN DASHBOARD:
+
+Langkah 1: Masuk ke sistem
+Langkah 2: Anda akan secara otomatis diarahkan ke dasbor
+Langkah 3: Lihat kartu statistik untuk ikhtisar cepat
+Langkah 4: Gunakan tombol tindakan cepat untuk tugas-tugas umum
+Langkah 5: Pantau transaksi tertunda yang memerlukan perhatian
+
+Untuk Pengguna Baru Tanpa Toko:
+Langkah 1: Setelah login pertama, sistem menampilkan formulir pembuatan toko
+Langkah 2: Masukkan nama toko (wajib) dan alamat (opsional)
+Langkah 3: Pilih apakah akan mengimpor data templat (unit, jenis item, contoh produk)
+Langkah 4: Klik "Buat Toko" untuk membuat toko
+Langkah 5: Sistem secara otomatis membuat gudang, pelanggan, dan pemasok default
+
+================================================================================
+4. MANAJEMEN DATA UTAMA
+================================================================================
+
+4.1. UNIT (SATUAN)
+------------------
+Lokasi: Menu > Data Induk > Satuan
+URL: /satuan
+
+Deskripsi: Menentukan satuan ukuran untuk barang (misalnya, pcs, kg, kotak, karton).
+
+Fitur:
+- Daftar semua unit dengan pencarian dan pagination
+- Buat unit baru
+- Edit unit yang ada
+- Hapus unit (jika tidak digunakan dalam item)
+- Lihat detail unit
+
+Bidang:
+- Nama Satuan (Nama Unit): Wajib, unik per toko
+- Keterangan (Deskripsi): Catatan opsional
+
+CARA MEMBUAT UNIT BARU:
+Langkah 1: Navigasi ke /satuan
+Langkah 2: Klik tombol "Tambah Satuan".
+Langkah 3: Masukkan nama unit (misalnya, "Kilogram", "Potongan", "Kotak")
+Langkah 4: Tambahkan deskripsi secara opsional
+Langkah 5: Klik "Simpan" untuk menyimpan
+
+CARA MENGEDIT UNIT:
+Langkah 1: Navigasi ke /satuan
+Langkah 2: Temukan unit dalam daftar
+Langkah 3: Klik tombol "Edit" pada baris
+Langkah 4: Ubah bidang
+Langkah 5: Klik "Simpan" untuk menyimpan perubahan
+
+CARA MENGHAPUS UNIT:
+Langkah 1: Navigasi ke /satuan
+Langkah 2: Temukan unit dalam daftar
+Langkah 3: Klik tombol "Hapus"
+Langkah 4: Konfirmasikan penghapusan di popup
+
+4.2. ITEM TYPE (JENIS BARANG)
+-----------------------------
+Lokasi: Menu > Data Induk > Jenis Barang
+URL: /jenis-barang
+
+Deskripsi: Kategori untuk mengatur item (misalnya, Makanan, Minuman, Elektronik).
+
+Fitur:
+- Daftar semua jenis item
+- Buat jenis item baru
+- Edit jenis item yang ada
+- Hapus jenis item (jika tidak ada item yang ditetapkan)
+- Lihat detail jenis item
+
+Bidang:
+- Nama Jenis Barang (Jenis Nama): Wajib diisi, unik per toko
+- Keterangan (Deskripsi): Catatan opsional
+
+CARA MEMBUAT JENIS ITEM:
+Langkah 1: Navigasikan ke /jenis-barang
+Langkah 2: Klik tombol "Tambah Jenis Barang".
+Langkah 3: Masukkan nama jenis (misalnya, "Makanan Pokok", "Minuman")
+Langkah 4: Tambahkan deskripsi secara opsional
+Langkah 5: Klik "Simpan" untuk menyimpan
+
+4.3. ITEM (BARANG)
+------------------
+Lokasi: Menu > Data Induk > Barang
+URL: /barang
+
+Deskripsi: Katalog produk dengan informasi harga dan unit.
+
+Fitur:
+- Daftar semua item dengan pencarian lanjutan
+- Buat item baru dengan beberapa konversi unit
+- Edit detail item
+- Hapus item
+- Konfigurasikan unit item dan konversi
+- Tetapkan aturan penetapan harga (Aturan Harga)
+- Lihat stok barang di seluruh gudang
+
+Bidang:
+- Kode Barang (Item Code/Barcode): Pengidentifikasi unik, digunakan untuk pemindaian kode batang
+- Nama Barang (Item Name): Required
+- Jenis Barang (Item Type): Required, select from list
+- Satuan Terkecil (Unit Terkecil): Wajib diisi, unit dasar untuk inventaris
+- Keterangan (Deskripsi): Catatan opsional
+
+CARA MEMBUAT ITEM BARU:
+Langkah 1: Navigasi ke /barang
+Langkah 2: Klik tombol "Tambah Barang".
+Langkah 3: Masukkan kode barang (barcode)
+Langkah 4: Masukkan nama item
+Langkah 5: Pilih jenis item dari menu dropdown
+Langkah 6: Pilih unit terkecil dari dropdown
+Langkah 7: Tambahkan deskripsi secara opsional
+Langkah 8: Klik "Simpan" untuk menyimpan
+
+CARA MENAMBAHKAN KONVERSI UNIT:
+Langkah 1: Navigasikan ke /barang-satuan
+Langkah 2: Klik "Tambah Barang Satuan"
+Langkah 3: Pilih itemnya
+Langkah 4: Pilih unit tambahan
+Langkah 5: Masukkan nilai konversi (misalnya, 1 Karton = 12 Buah)
+Langkah 6: Klik "Simpan" untuk menyimpan
+
+CARA MENENTUKAN ATURAN HARGA:
+Langkah 1: Navigasi ke halaman detail item
+Langkah 2: Klik tab "Aturan Harga".
+Langkah 3: Klik "Tambah Aturan Harga"
+Langkah 4: Pilih unit
+Langkah 5: Tetapkan jumlah minimum
+Langkah 6: Tetapkan jumlah maksimum (atau kosongkan untuk jumlah tak terbatas)
+Langkah 7: Tetapkan harga jual
+Langkah 8: Klik "Simpan" untuk menyimpan
+
+4.4. PEMASOK
+-------------
+Lokasi: Menu > Data Master > Pemasok
+URL: /pemasok
+
+Deskripsi: Informasi vendor/pemasok untuk transaksi pembelian.
+
+Fitur:
+- Daftar semua pemasok
+- Buat pemasok baru
+- Edit detail pemasok
+- Hapus pemasok
+- Lihat riwayat transaksi pemasok
+
+Bidang:
+- Nama Supplier (Nama Pemasok): Diperlukan
+- Alamat (Address): Optional
+- Telepon (Phone): Opsional
+- Email: Opsional
+- Keterangan (Catatan): Opsional
+
+CARA MEMBUAT SUPPLIER:
+Langkah 1: Navigasi ke /supplier
+Langkah 2: Klik tombol "Tambah Pemasok"
+Langkah 3: Masukkan nama pemasok
+Langkah 4: Isi informasi kontak
+Langkah 5: Klik "Simpan" untuk menyimpan
+
+4.5. PELANGGAN
+-------------
+Lokasi: Menu > Data Master > Pelanggan
+URL: /pelanggan
+
+Deskripsi: Informasi pelanggan untuk transaksi penjualan.
+
+Fitur:
+- Daftar semua pelanggan
+- Buat pelanggan baru
+- Edit detail pelanggan
+- Hapus pelanggan
+- Lihat riwayat transaksi pelanggan
+
+Bidang:
+- Nama Pelanggan (Customer Name) : Wajib Diisi
+- Alamat (Address): Optional
+- Telepon (Phone): Opsional
+- Email: Opsional
+- Keterangan (Catatan): Opsional
+
+CARA MEMBUAT PELANGGAN:
+Langkah 1: Navigasi ke /customer
+Langkah 2: Klik tombol "Tambah Pelanggan"
+Langkah 3: Masukkan nama pelanggan
+Langkah 4: Isi informasi kontak
+Langkah 5: Klik "Simpan" untuk menyimpan
+
+Catatan: Sistem membuat "Customer Umum" default untuk pelanggan yang datang langsung.
+
+4.6. WAREHOUSE (GUDANG)
+-----------------------
+Lokasi: Menu > Data Induk > Gudang
+URL: /gudang
+
+Deskripsi: Lokasi penyimpanan fisik untuk inventaris.
+
+Fitur:
+- Daftar semua gudang
+- Buat gudang baru
+- Edit detail gudang
+- Hapus gudang
+- Lihat ringkasan stok gudang
+
+Bidang:
+- Nama Gudang (Warehouse Name): Required
+- Alamat (Address): Optional
+- Keterangan (Catatan): Opsional
+
+CARA MEMBUAT GUDANG:
+Langkah 1: Navigasi ke /gudang
+Langkah 2: Klik tombol "Tambah Gudang".
+Langkah 3: Masukkan nama gudang
+Langkah 4: Tambahkan alamat dan catatan secara opsional
+Langkah 5: Klik "Simpan" untuk menyimpan
+
+================================================================================
+5. FITUR TRANSAKSI
+================================================================================
+
+5.1. PEMBELIAN (PEMBELIAN)
+-------------------------
+Lokasi: Menu > Transaksi > Pembelian
+URL: /pembelian
+
+Deskripsi: Mencatat pembelian dari pemasok dengan integrasi inventaris.
+
+Fitur:
+- Daftar semua transaksi pembelian dengan filter
+- Buat pembelian baru dengan beberapa item
+- Tambahkan beberapa pembayaran
+- Lacak status pembayaran
+- Cetak dokumen pembelian
+- Pemindaian kode batang untuk item
+
+Status Transaksi:
+- Belum Bayar: Tidak ada pembayaran yang dilakukan
+- Belum Lunas: Partial payment
+- Lunas: Sudah lunas
+
+CARA MEMBUAT PEMBELIAN:
+Langkah 1: Navigasi ke /pembelian
+Langkah 2: Klik tombol "Tambah Pembelian".
+Langkah 3: Pilih pemasok dari dropdown
+Langkah 4: Verifikasi tanggal pembelian (default adalah tanggal/waktu saat ini)
+
+Menambahkan Item:
+Langkah 5: Pilih item dari dropdown yang dapat dicari (atau pindai kode batang dengan Ctrl+B)
+Langkah 6: Pilih unit
+Langkah 7: Pilih tujuan gudang
+Langkah 8: Masukkan harga pembelian per unit
+Langkah 9: Masukkan harga jual yang direncanakan
+Langkah 10: Masukkan jumlah
+Langkah 11: Tambahkan diskon dan biaya lainnya secara opsional
+Langkah 12: Klik "Tambah Item" untuk menambahkan ke daftar
+Langkah 13: Ulangi untuk item tambahan
+
+Menambahkan Pembayaran:
+Langkah 14: Pilih jenis pembayaran (Tunai/Transfer/Cek/Lainnya)
+Langkah 15: Masukkan jumlah pembayaran
+Langkah 16: Masukkan nota pembayaran
+Langkah 17: Klik "Tambah Pembayaran"
+Langkah 18: Atau klik "Isi Pelunasan" untuk mengisi otomatis sisa saldo
+
+Penghematan:
+Langkah 19: Klik "Bayar & Simpan" untuk menambahkan pembayaran dan menyimpan
+Langkah 20: Atau klik "Simpan" untuk menyimpan tanpa pembayaran tambahan
+
+Dampak Saham:
+- Pembelian otomatis menambah stok gudang
+- Stok dicatat dalam satuan terkecil berdasarkan konversi
+- Transaksi saham dibuat untuk jejak audit
+
+5.2. SALES (PENJUALAN)
+----------------------
+Lokasi: Menu > Transaksi > Penjualan
+URL: /penjualan
+
+Deskripsi: Fungsionalitas titik penjualan untuk mencatat penjualan kepada pelanggan.
+
+Fitur:
+- Daftar semua transaksi penjualan dengan filter
+- Buat penjualan baru dengan beberapa item
+- Pemindaian kode batang untuk entri item cepat
+- Berbagai metode pembayaran
+- Ubah perhitungan
+- Cetak faktur dan tanda terima pembayaran
+- Ketahanan sesi (data disimpan jika browser ditutup)
+
+Status Transaksi:
+- Belum Bayar: Tidak ada pembayaran yang dilakukan
+- Belum Lunas: Partial payment
+- Lunas: Sudah lunas
+
+CARA MEMBUAT PENJUALAN:
+Langkah 1: Navigasikan ke /penjualan
+Langkah 2: Klik tombol "Tambah Penjualan".
+Langkah 3: Pilih pelanggan (defaultnya adalah "Pelanggan Umum")
+
+Menambahkan Item melalui Kode Batang:
+Langkah 4: Tempatkan kursor di bidang kode batang (atau tekan Ctrl+Shift+B)
+Langkah 5: Pindai kode batang atau ketik kode item
+Langkah 6: Item secara otomatis ditemukan dan ditambahkan ke formulir
+Langkah 7: Sesuaikan jumlah jika diperlukan
+Langkah 8: Item akan ditambahkan secara otomatis jika semua kolom sudah diisi
+
+Menambahkan Item Secara Manual:
+Langkah 4: Pilih item dari dropdown yang dapat dicari
+Langkah 5: Pilih unit
+Langkah 6: Pilih sumber gudang
+Langkah 7: Sistem menunjukkan stok yang tersedia
+Langkah 8: Masukkan jumlah (tidak boleh melebihi stok yang tersedia)
+Langkah 9: Verifikasi harga jual (diisi otomatis dari aturan harga jika ditetapkan)
+Langkah 10: Tambahkan diskon dan biaya lainnya secara opsional
+Langkah 11: Klik "Tambah Item" atau tekan Ctrl+F2
+
+Menambahkan Pembayaran:
+Langkah 12: Klik tombol uang tunai cepat (10K, 20K, 50K, 100K) atau jumlah yang disarankan
+Langkah 13: Atau pilih jenis pembayaran dan masukkan jumlah khusus
+Langkah 14: Sistem menghitung perubahan secara otomatis
+Langkah 15: Klik "Tambah Pembayaran"
+
+Penghematan:
+Langkah 16: Klik "Bayar & Simpan" untuk menyelesaikan penjualan
+Langkah 17: Sistem menampilkan jumlah perubahan jika berlaku
+Langkah 18: Opsi untuk mencetak faktur muncul
+
+Dampak Saham:
+- Penjualan otomatis mengurangi stok gudang
+- Menggunakan FIFO (First In, First Out) dari batch pembelian
+- Transaksi saham dibuat untuk jejak audit
+
+5.3. RETUR PEMBELIAN (RETUR PEMBELIAN)
+--------------------------------------
+Lokasi: Menu > Transaksi > Kembali Pembelian
+URL: /retur-pembelian
+
+Deskripsi: Mencatat pengembalian barang yang dibeli kepada pemasok.
+
+Fitur:
+- Daftar semua pengembalian pembelian dengan filter
+- Buat pengembalian baru dari pembelian yang ada
+- Alur kerja status ganda
+- Cetak dokumen pengembalian
+
+Status Pengembalian:
+- Draf: Pembuatan awal
+- Sedang Berlangsung: Sedang diproses
+- Ulasan: Sedang ditinjau
+- Ditutup: Selesai
+- Batal: Dibatalkan
+
+CARA MEMBUAT RETUR PEMBELIAN:
+Langkah 1: Navigasi ke /retur-pembelian
+Langkah 2: Klik "Tambah Retur Pembelian"
+Langkah 3: Pilih transaksi pembelian asli
+Langkah 4: Sistem memuat detail pembelian
+Langkah 5: Pilih item yang akan dikembalikan
+Langkah 6: Masukkan jumlah pengembalian untuk setiap item
+Langkah 7: Masukkan alasan pengembalian
+Langkah 8: Klik "Simpan" untuk menyimpan
+
+Format Nomor Dokumen: RTB + TTTTBBHH + XXX (misalnya, RTB20251201001)
+
+Dampak Saham:
+- Retur pembelian mengurangi stok gudang
+- Membalikkan penambahan stok pembelian asli
+
+5.4. RETUR PENJUALAN (RETUR PENJUALAN)
+-----------------------------------
+Lokasi: Menu > Transaksi > Pengembalian Penjualan
+URL: /retur-penjualan
+
+Deskripsi: Mencatat pengembalian barang yang terjual dari pelanggan.
+
+Fitur:
+- Daftar semua pengembalian penjualan dengan filter
+- Buat pengembalian baru dari penjualan yang ada
+- Alur kerja status ganda
+- Cetak dokumen pengembalian
+
+Status Pengembalian:
+- Draf: Pembuatan awal
+- Sedang Berlangsung: Sedang diproses
+- Ulasan: Sedang ditinjau
+- Ditutup: Selesai
+- Batal: Dibatalkan
+
+CARA MEMBUAT RETUR PENJUALAN:
+Langkah 1: Navigasikan ke /retur-penjualan
+Langkah 2: Klik "Tambah Retur Penjualan"
+Langkah 3: Pilih transaksi penjualan asli
+Langkah 4: Sistem memuat detail penjualan
+Langkah 5: Pilih item yang akan dikembalikan
+Langkah 6: Masukkan jumlah pengembalian untuk setiap item
+Langkah 7: Masukkan alasan pengembalian
+Langkah 8: Pilih gudang untuk stok yang dikembalikan
+Langkah 9: Klik "Simpan" untuk menyimpan
+
+Format Nomor Dokumen: RTJ + YYYYMMDD + XXX (misalnya, RTJ20251201001)
+
+Dampak Saham:
+- Retur penjualan menambah stok gudang
+- Mengembalikan stok ke inventaris
+
+================================================================================
+6. FITUR LAPORAN
+================================================================================
+
+6.1. LAPORAN STOK GUDANG
+---------------------------
+Lokasi: Menu > Laporan > Stok Gudang (via Gudang Stock)
+URL: /gudang-stock
+
+Deskripsi: Melihat tingkat stok terkini di semua gudang.
+
+Fitur:
+- Filter berdasarkan gudang
+- Filter berdasarkan jenis item
+- Cari berdasarkan nama/kode item
+- Lihat jumlah stok dalam satuan terkecil
+- Ekspor untuk dicetak
+
+CARA MELIHAT LAPORAN SAHAM:
+Langkah 1: Navigasi ke /gudang-stock
+Langkah 2: Pilih filter gudang (atau Semua)
+Langkah 3: Secara opsional mencari item tertentu
+Langkah 4: Lihat jumlah stok saat ini
+Langkah 5: Klik Cetak untuk membuat laporan yang dapat dicetak
+
+6.2. LAPORAN PEMBAYARAN
+-------------------
+Lokasi: Menu > Laporan > Laporan Pembayaran
+URL: /laporan-pembayaran
+
+Deskripsi: Ringkasan semua pembayaran (pembelian dan penjualan).
+
+Fitur:
+- Filter berdasarkan rentang tanggal
+- Filter berdasarkan jenis pembayaran
+- Lihat detail pembayaran
+- Total ringkasan
+
+CARA MELIHAT LAPORAN PEMBAYARAN:
+Langkah 1: Navigasikan ke /laporan-pembayaran
+Langkah 2: Tetapkan tanggal mulai
+Langkah 3: Tetapkan tanggal akhir
+Langkah 4: Filter opsional berdasarkan jenis pembayaran
+Langkah 5: Lihat daftar pembayaran dan totalnya
+Langkah 6: Klik Cetak untuk membuat laporan
+
+6.3. LAPORAN KEUNTUNGAN
+------------------
+Lokasi: Menu > Laporan > Laporan Keuntungan
+URL: /laporan-profit
+
+Deskripsi: Analisis laba dari transaksi penjualan.
+
+Fitur:
+- Filter berdasarkan rentang tanggal
+- Lihat penjualan, biaya, dan margin keuntungan
+- Rincian keuntungan tingkat item
+- Cetak laporan terperinci
+
+CARA MELIHAT LAPORAN KEUNTUNGAN:
+Langkah 1: Navigasi ke /laporan-profit
+Langkah 2: Tetapkan tanggal mulai
+Langkah 3: Tetapkan tanggal akhir
+Langkah 4: Lihat ringkasan keuntungan
+Langkah 5: Lihat rincian berdasarkan item
+Langkah 6: Klik Cetak untuk membuat laporan
+
+Perhitungan:
+- Keuntungan = Harga Jual - Harga Beli
+- Total Keuntungan = Jumlah semua keuntungan barang
+- Margin Keuntungan = (Keuntungan / Penjualan) x 100%
+
+================================================================================
+7. STOK AMBIL (STOCK OPNAME)
+================================================================================
+
+Lokasi: Menu > Opname Saham
+URL: /stock-opname
+
+Deskripsi: Fitur penghitungan dan penyesuaian inventaris fisik.
+
+Fitur:
+- Buat sesi stok opname baru
+- Rekam jumlah fisik vs jumlah sistem
+- Hitung perbedaan
+- Penyesuaian stok otomatis berdasarkan jumlah fisik
+- Cetak dokumen opname
+
+Jenis Perbedaan:
+- Plus: Jumlah fisik > Jumlah sistem
+- Minus: Jumlah fisik < Jumlah sistem
+- Netral: Jumlah fisik = Jumlah sistem
+
+CARA MELAKUKAN STOCK OPNAME:
+Langkah 1: Arahkan ke /stock-opname
+Langkah 2: Klik "Tambah Stock Opname"
+Langkah 3: Pilih gudang yang akan dihitung
+Langkah 4: Sistem menghasilkan nomor opname (OPN + ID Toko + Tanggal + Urutan)
+Langkah 5: Untuk setiap barang di gudang:
+a. Melihat jumlah stok sistem
+b. Masukkan jumlah hitungan fisik
+c. Sistem menghitung selisih
+Langkah 6: Tambahkan catatan jika diperlukan
+Langkah 7: Klik "Simpan" untuk menyimpan dan menerapkan penyesuaian
+
+Penyesuaian Stok:
+- Sistem secara otomatis menyesuaikan stok gudang
+- Membuat transaksi penyesuaian
+- Menggunakan "Opname" khusus pelanggan/pemasok untuk transaksi
+
+CARA MELIHAT/MENCETAK OPNAME:
+Langkah 1: Arahkan ke /stock-opname
+Langkah 2: Klik opname untuk melihat detailnya
+Langkah 3: Klik "Cetak" untuk membuat dokumen
+
+CARA MENGHAPUS OPNAME:
+Langkah 1: Arahkan ke /stock-opname
+Langkah 2: Temukan rekaman opname
+Langkah 3: Klik "Hapus"
+Langkah 4: Konfirmasi penghapusan
+Langkah 5: Sistem membalikkan semua penyesuaian stok
+
+================================================================================
+8. MANAJEMEN PENGGUNA
+================================================================================
+
+Lokasi: Menu > Manajemen Pengguna
+URL: /pengguna
+Akses: Hanya peran admin
+
+Deskripsi: Mengelola pengguna sistem dan tingkat akses mereka.
+
+Fitur:
+- Daftar semua pengguna
+- Buat pengguna baru
+- Edit detail pengguna
+- Menetapkan peran
+- Menghubungkan pengguna ke toko
+- Hapus pengguna
+
+Bidang Pengguna:
+- Nama: Diperlukan
+- Email: Diperlukan, unik
+- Kata Sandi: Diperlukan untuk pengguna baru
+- Peran: admin, kasir, staff_gudang, atau akuntan
+
+CARA MEMBUAT PENGGUNA BARU:
+Langkah 1: Navigasi ke /user (Hanya Admin)
+Langkah 2: Klik "Tambah Pengguna"
+Langkah 3: Masukkan nama pengguna
+Langkah 4: Masukkan alamat email
+Langkah 5: Masukkan kata sandi
+Langkah 6: Pilih peran dari dropdown
+Langkah 7: Klik "Simpan" untuk menyimpan
+
+Pengguna akan secara otomatis ditautkan ke toko yang sama dengan admin.
+
+CARA MENGUBAH PERAN PENGGUNA:
+Langkah 1: Navigasi ke /user
+Langkah 2: Temukan pengguna dalam daftar
+Langkah 3: Klik "Edit"
+Langkah 4: Ubah pilihan peran
+Langkah 5: Klik "Simpan" untuk menyimpan
+
+================================================================================
+9. PINTASAN KEYBOARD
+================================================================================
+
+JALAN PINTAS GLOBAL:
+-----------------
+Escape : Batalkan operasi saat ini / Tutup modal
+
+PINTASAN FORMULIR PENJUALAN:
+---------------------
+Ctrl + Shift + B : Fokus input pemindai kode batang
+Ctrl + F1 : Fokus bidang pencarian item
+Ctrl + F2 : Tambahkan item saat ini ke penjualan
+Ctrl + F3 : Fokus pemilih jenis pembayaran
+Ctrl + F4 : Isi jumlah pembayaran penuh
+Ctrl + F5 : Fokus bidang jumlah pembayaran
+F8 : Simpan transaksi tanpa pembayaran tambahan
+F9 : Tambahkan pembayaran dan simpan transaksi
+F10 : Selesaikan secara otomatis, cetak, dan alihkan ke penjualan baru
+Alt + 1 : Tetapkan uang tunai cepat 10.000
+Alt + 2 : Tetapkan uang tunai cepat 20.000
+Alt + 3 : Tetapkan uang tunai cepat 50.000
+Alt + 4 : Tetapkan uang tunai cepat 100.000
+Alt + 5-9 : Pilih jumlah pembayaran yang disarankan (saran ke-1 hingga ke-5)
+Masukkan (dalam kode batang): Pindai otomatis dan tambahkan item
+
+CARA PINTAS FORMULIR PEMBELIAN:
+------------------------
+Ctrl + B : Fokus input pemindai kode batang
+Masukkan (dalam kode batang): Pindai kode batang
+
+NAVIGASI UMUM:
+-------------------
+Tab : Pindah ke bidang berikutnya
+Shift + Tab : Pindah ke bidang sebelumnya
+Masuk : Kirim formulir / Konfirmasi tindakan
+
+================================================================================
+10. MATRIKS IZIN
+================================================================================
+
+Legenda:
+C = Buat, R = Baca/Lihat, U = Perbarui/Edit, D = Hapus, P = Cetak
+
+FITUR | ADMIN | KASIR | STAFF_GUDANG | AKUNTAN
+-------------------------|--------|--------|--------------|--------
+MANAJEMEN PENGGUNA | | | |
+- Pengguna | CRUD | - | - | -
+| | | |
+MASTER DATA - SATUAN | | | |
+- Lihat Daftar | R | - | - | -
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+DATA UTAMA - JENIS BARANG| | | |
+- Lihat Daftar | R | - | - | -
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+MASTER DATA - BARANG | | | |
+- Lihat Daftar | R | R | R | -
+- Lihat Detail | R | R | R | -
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+DATA UTAMA - PEMASOK | | | |
+- Lihat Daftar | R | - | - | -
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+DATA UTAMA - PELANGGAN | | | |
+- Lihat Daftar | R | R | - | -
+- Lihat Detail | R | R | - | -
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+MASTER DATA - GUDANG | | | |
+- Lihat Daftar | R | - | - | -
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+TRANSAKSI - PEMBELIAN | | | |
+- Lihat Daftar | R | - | R | R
+- Lihat Detail | R | - | R | R
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+- Cetak | P | - | - | P
+| | | |
+TRANSAKSI - PENJUALAN | | | |
+- Lihat Daftar | R | R | - | R
+- Lihat Detail | R | R | - | R
+- Buat | C | C | - | -
+- Sunting | U | U | - | -
+- Hapus | D | - | - | -
+- Cetak | P | P | - | P
+| | | |
+TRANSAKSI - RETUR PEMBELIAN| | | |
+- Lihat Daftar | R | - | R | R
+- Lihat Detail | R | - | R | R
+- Buat | C | - | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+- Cetak | P | - | - | P
+| | | |
+TRANSAKSI - PENJUAL KEMBALI| | | |
+- Lihat Daftar | R | R | - | R
+- Lihat Detail | R | R | - | R
+- Buat | C | C | - | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+- Cetak | P | P | - | P
+| | | |
+INVENTORY - GUDANG STOCK | | | |
+- Lihat Daftar | R | - | R | -
+- Lihat Detail | R | - | R | -
+- Buat | C | - | - | -
+- Sunting | U | - | U | -
+- Hapus | D | - | - | -
+| | | |
+INVENTARIS - STOK OPNAME | | | |
+- Lihat Daftar | R | - | R | -
+- Lihat Detail | R | - | R | -
+- Buat | C | - | C | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+- Cetak | P | - | P | -
+| | | |
+INVENTARISASI - TRANSAKSI GUDANG| | | |
+- Lihat Daftar | R | - | R | -
+- Lihat Detail | R | - | R | -
+- Buat | C | - | C | -
+- Sunting | U | - | - | -
+- Hapus | D | - | - | -
+| | | |
+LAPORAN - PEMBAYARAN | | | |
+- Lihat | R | - | - | R
+- Cetak | P | - | - | P
+| | | |
+LAPORAN - PROFIT | | | |
+- Lihat | R | - | - | R
+- Cetak | P | - | - | P
+
+================================================================================
+REFERENSI CEPAT - TUGAS UMUM BERDASARKAN PERAN
+================================================================================
+
+TUGAS HARIAN ADMIN:
+1. Periksa dasbor untuk transaksi yang tertunda
+2. Tinjau item stok rendah
+3. Memproses pesanan pembelian
+4. Kelola akses pengguna
+5. Menghasilkan laporan keuntungan
+
+TUGAS HARIAN KASIR:
+1. Buka formulir penjualan
+2. Pindai item atau cari secara manual
+3. Proses pembayaran
+4. Cetak faktur
+5. Menangani pengembalian penjualan jika diperlukan
+
+TUGAS HARIAN STAF GUDANG:
+1. Periksa pesanan pembelian yang masuk
+2. Verifikasi barang yang diterima
+3. Melakukan stok opname
+4. Perbarui penyesuaian stok
+5. Memantau tingkat stok
+
+TUGAS HARIAN AKUNTAN:
+1. Tinjau laporan pembayaran
+2. Menghasilkan analisis keuntungan
+3. Memantau ringkasan transaksi
+4. Cetak laporan keuangan
+5. Tinjau transaksi pengembalian
+
+================================================================================
+AKHIR MANUAL
+================================================================================
+
+Manual ini dioptimalkan untuk penggunaan chatbot RAG (Retrieval-Augmented Generation).
+Untuk pertanyaan tentang fitur tertentu, lihat bagian relevan di atas.
+
+Lokasi Dokumen: ai_service/general_manuals/siwur_complete_manual.txt
+Terakhir Diperbarui: 2025-12-01
+
+

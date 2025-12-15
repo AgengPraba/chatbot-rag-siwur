@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.env/
+
+# Databases / Vector stores
+chroma/
+chroma_store/
+manual_index/
+*.sqlite3
+
+# Evaluation outputs
+evaluation_results/
+ragas_evaluation_*.csv
+
