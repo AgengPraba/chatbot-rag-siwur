@@ -18,11 +18,11 @@ class Settings(BaseSettings):
     openrouter_site_name: str = "SIWUR POS System"  # Optional: for rankings
     
     # Database
-    db_host: str = "localhost"
+    db_host: str = "127.0.0.1"
     db_port: int = 3306
     db_name: str = "siwur_livewire"
-    db_user: str = "root"
-    db_password: str = ""
+    db_user: str = "siwur_user"
+    db_password: str = "passwordku123"
     
     # Paths
     base_dir: Path = Path(__file__).parent.parent
